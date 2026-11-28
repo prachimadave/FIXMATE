@@ -128,15 +128,30 @@ async function runVercelTests() {
   const cspHeader = healthRes.headers['content-security-policy'];
   assert(cspHeader?.includes('https://*.vercel.app'), 'CSP connect-src includes https://*.vercel.app');
 
-  // 5. vercel.json Verification
-  console.log('\n--- TEST 4: VERCEL.JSON CONFIGURATION ---');
+  // 5. vercel.json Verification (Multi-Service Architecture: Root, Client & Server)
+  console.log('\n--- TEST 4: MULTI-SERVICE VERCEL CONFIGURATION ---');
   const vercelJsonPath = path.join(process.cwd(), 'vercel.json');
-  assert(fs.existsSync(vercelJsonPath), 'vercel.json exists in root directory');
+  assert(fs.existsSync(vercelJsonPath), 'Root vercel.json exists in root directory');
   const vercelConfig = JSON.parse(fs.readFileSync(vercelJsonPath, 'utf-8'));
   assert(vercelConfig.buildCommand === 'npm run build', 'buildCommand is explicitly configured as npm run build');
   assert(vercelConfig.outputDirectory === 'client/dist', 'outputDirectory points to client/dist');
-  assert(vercelConfig.rewrites?.some(r => r.source === '/api/(.*)' && r.destination === '/api/index.js'), 'Rewrite rule routes /api/(.*) to /api/index.js');
-  assert(vercelConfig.rewrites?.some(r => r.destination === '/index.html'), 'Rewrite rule routes client single-page fallback to /index.html');
+  assert(vercelConfig.rewrites?.some(r => r.source === '/api/(.*)' && r.destination === '/api/index.js'), 'Root rewrite rule routes /api/(.*) to /api/index.js');
+  assert(vercelConfig.rewrites?.some(r => r.destination === '/index.html'), 'Root rewrite rule routes client single-page fallback to /index.html');
+
+  // Client Standalone Service Config
+  const clientVercelPath = path.join(process.cwd(), 'client', 'vercel.json');
+  assert(fs.existsSync(clientVercelPath), 'client/vercel.json exists for standalone client service deployment');
+  const clientVercelConfig = JSON.parse(fs.readFileSync(clientVercelPath, 'utf-8'));
+  assert(clientVercelConfig.rewrites?.some(r => r.destination === '/index.html'), 'client/vercel.json routes single-page fallback to /index.html');
+
+  // Server Standalone Service Config & Handler
+  const serverVercelPath = path.join(process.cwd(), 'server', 'vercel.json');
+  assert(fs.existsSync(serverVercelPath), 'server/vercel.json exists for standalone server service deployment');
+  const serverHandlerPath = path.join(process.cwd(), 'server', 'api', 'index.js');
+  assert(fs.existsSync(serverHandlerPath), 'server/api/index.js exists for standalone serverless entrypoint');
+
+  const { default: serverStandaloneHandler } = await import('../server/api/index.js');
+  assert(typeof serverStandaloneHandler === 'function', 'server/api/index.js exports a callable serverless request handler');
 
   // 6. Production Bundle Output Check
   console.log('\n--- TEST 5: CLIENT PRODUCTION BUNDLE HYGIENE ---');

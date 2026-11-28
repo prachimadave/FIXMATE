@@ -1,9 +1,13 @@
 /**
  * FIXMATE API Client
  * Connects with server REST endpoints with resilient client-side fallbacks.
+ * Multi-service architecture support: supports both same-origin ('/api') and decoupled API domains (via VITE_API_BASE_URL).
  */
 
-const API_BASE = '/api';
+const RAW_BASE_URL = typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL
+  ? String(import.meta.env.VITE_API_BASE_URL).replace(/\/+$/, '')
+  : '';
+const API_BASE = RAW_BASE_URL ? `${RAW_BASE_URL}/api` : '/api';
 
 // Active Demo Persona Role Management & RBAC Headers
 let currentDemoRole = 'customer';
