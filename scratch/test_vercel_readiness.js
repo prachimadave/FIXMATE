@@ -100,11 +100,18 @@ async function runVercelTests() {
   assert(healthRes.data?.demoMode === true, 'Demo Mode is explicitly ON (demoMode === true)');
   assert(healthRes.data?.livePaymentsDisabled === true, 'Live Payments are explicitly OFF (livePaymentsDisabled === true)');
 
-  // 3. Prefix Normalizer: /health (when Vercel strips /api/)
+  // 3. Prefix Normalizer: /health (when Vercel strips /api/) & x-matched-path rewrite
   console.log('\n--- TEST 2: VERCEL ROUTE NORMALIZER ---');
   const strippedHealthRes = await simulateServerlessRequest({ url: '/health' });
   assert(strippedHealthRes.status === 200, 'Route prefix normalizer resolves stripped /health to /api/health');
   assert(strippedHealthRes.data?.status === 'online', 'Stripped path returns valid online status');
+
+  const rewrittenRes = await simulateServerlessRequest({
+    url: '/api/index.js',
+    headers: { 'x-matched-path': '/api/health' }
+  });
+  assert(rewrittenRes.status === 200, 'Route normalizer restores original path from x-matched-path');
+  assert(rewrittenRes.data?.status === 'online', 'Restored path returns valid online status');
 
   const strippedCatsRes = await simulateServerlessRequest({ url: '/categories' });
   assert(strippedCatsRes.status === 200, 'Route prefix normalizer resolves stripped /categories');
@@ -126,6 +133,7 @@ async function runVercelTests() {
   const vercelJsonPath = path.join(process.cwd(), 'vercel.json');
   assert(fs.existsSync(vercelJsonPath), 'vercel.json exists in root directory');
   const vercelConfig = JSON.parse(fs.readFileSync(vercelJsonPath, 'utf-8'));
+  assert(vercelConfig.buildCommand === 'npm run build', 'buildCommand is explicitly configured as npm run build');
   assert(vercelConfig.outputDirectory === 'client/dist', 'outputDirectory points to client/dist');
   assert(vercelConfig.rewrites?.some(r => r.source === '/api/(.*)' && r.destination === '/api/index.js'), 'Rewrite rule routes /api/(.*) to /api/index.js');
   assert(vercelConfig.rewrites?.some(r => r.destination === '/index.html'), 'Rewrite rule routes client single-page fallback to /index.html');

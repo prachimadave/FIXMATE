@@ -49,12 +49,19 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization", "X-Demo-Role", "X-Requested-With"]
 }));
 
-// Route Prefix Normalizer: Ensures routes match both direct '/api/*' and stripped '/*' on Vercel
+// Route Prefix Normalizer: Handles all Vercel serverless request variations
 app.use((req, res, next) => {
-  const invokedPath = req.headers["x-matched-path"] || req.headers["x-invoke-path"] || req.url || "";
-  if (invokedPath && invokedPath !== "/api/index.js" && invokedPath !== "/api/index" && !req.url.startsWith("/api")) {
-    req.url = invokedPath.startsWith("/api") ? invokedPath : "/api" + invokedPath;
-  } else if (req.url && !req.url.startsWith("/api") && !req.url.startsWith("/_")) {
+  const matchedPath = req.headers["x-matched-path"] || req.headers["x-invoke-path"];
+  
+  // If Vercel rewrote the URL to /api/index.js, restore the original matched path
+  if (req.url.startsWith("/api/index") || req.url === "/index.js" || req.url === "/") {
+    if (matchedPath && !matchedPath.startsWith("/api/index")) {
+      const queryIdx = req.url.indexOf("?");
+      const query = queryIdx !== -1 ? req.url.substring(queryIdx) : "";
+      req.url = (matchedPath.startsWith("/api") ? matchedPath : "/api" + matchedPath) + query;
+    }
+  } else if (!req.url.startsWith("/api") && !req.url.startsWith("/_")) {
+    // If the '/api' prefix was stripped by a proxy or rewrite
     req.url = "/api" + req.url;
   }
   next();
