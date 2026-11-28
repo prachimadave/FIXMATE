@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-navy-dark: #09101C;
+  --color-navy: #101B2D;
+  --color-navy-card: #16243C;
+  --color-navy-light: #1D2F4E;
+  --color-navy-border: #243B60;
+  --color-electric: #1769E0;
+  --color-electric-hover: #1255B8;
+  --color-teal: #20BFA9;
+  --color-teal-hover: #189E8C;
+  --color-surface-light: #F5F7FA;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #101B2D;
+  color: #F5F7FA;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Custom scrollbar for sleek tech look */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #101B2D;
+}
+::-webkit-scrollbar-thumb {
+  background: #243B60;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1769E0;
+}
+
+/* Glassmorphism styling */
+.glass-panel {
+  background: rgba(22, 36, 60, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* Glowing effects */
+.glow-electric {
+  box-shadow: 0 0 30px -5px rgba(23, 105, 224, 0.35);
+}
+
+.glow-teal {
+  box-shadow: 0 0 30px -5px rgba(32, 191, 169, 0.35);
+}
+
+@keyframes pulseSlow {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.05); }
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 8s ease-in-out infinite;
+}
